@@ -422,7 +422,7 @@ export default function Admin({
             >
               <ListChecks size={14} /> {t("审计日志")}
             </button>
-            <button type="button" role="tab" aria-selected={tab === 'users'} className={`admin-tab${tab === 'users' ? ' is-active' : ''}`} onClick={() => setTab('users')}><Users size={14}/> 用户与审核</button>
+            <button type="button" role="tab" aria-selected={tab === 'users'} className={`admin-tab${tab === 'users' ? ' is-active' : ''}`} onClick={() => setTab('users')}><Users size={14}/> 用户管理</button>
             <button
               type="button"
               role="tab"
@@ -570,7 +570,7 @@ export default function Admin({
           ) : null}
 
           {tab === 'audit' ? <AuditPanel /> : null}
-          {tab === 'users' ? <UsersReviewPanel /> : null}
+          {tab === 'users' ? <UsersPanel /> : null}
           {tab === 'security' ? (
             <SecurityPanel toolCount={tools.length} onChanged={() => void refreshSession()} />
           ) : null}
@@ -1146,21 +1146,18 @@ const ACTION_LABELS: Record<string, string> = {
   'admin-password': '修改管理员密码',
 };
 
-function UsersReviewPanel() {
+function UsersPanel() {
   const [users,setUsers] = useState<Array<{id:string;username:string;active:boolean;created_at:string}>>([]);
-  const [pending,setPending] = useState<Tool[]>([]);
   const [username,setUsername] = useState(''); const [password,setPassword] = useState('');
   const [busy,setBusy] = useState(false); const [error,setError] = useState('');
   const load = useCallback(async()=>{
-    const [u,r] = await Promise.all([api<{users:typeof users}>('/api/admin/users'),api<{tools:Tool[]}>('/api/admin/reviews')]);
-    setUsers(u.users||[]); setPending((r.tools||[]).map(normalizeTool));
+    const result = await api<{users:typeof users}>('/api/admin/users');
+    setUsers(result.users || []);
   },[]);
   useEffect(()=>{void load().catch(e=>setError(e.message));},[load]);
   async function create(e:React.FormEvent){e.preventDefault();setBusy(true);setError('');try{await api('/api/admin/users',{method:'POST',json:{username,password}});setUsername('');setPassword('');await load();pushToast('用户账号已创建');}catch(e){setError(e instanceof Error?e.message:'创建失败');}finally{setBusy(false);}}
-  async function review(tool:Tool,approved:boolean){setBusy(true);try{await api(`/api/admin/reviews/${encodeURIComponent(String(tool.id))}/${approved?'approve':'reject'}`,{method:'POST',json:{reason:''}});await load();pushToast(approved?'已审核发布':'已退回');}catch(e){setError(e instanceof Error?e.message:'审核失败');}finally{setBusy(false);}}
   return <div className="admin-grid">
     <section className="panel"><div className="panel__head"><div><h2>创建用户账号</h2><p>账号由管理员分配，不开放自助注册。</p></div></div><form className="panel__body" onSubmit={create}><div className="field"><label>用户名</label><input className="input" value={username} onChange={e=>setUsername(e.target.value)} minLength={3} maxLength={32} required/></div><div className="field"><label>初始密码（至少 12 位）</label><input className="input" type="password" value={password} onChange={e=>setPassword(e.target.value)} minLength={12} required/></div>{error&&<p className="form-error">{error}</p>}<button className="primary-btn" disabled={busy}>创建账号</button></form><div className="panel__body"><h3>现有用户（{users.length}）</h3>{users.map(u=><div className="tool-row" key={u.id}><strong>{u.username}</strong><span className="env-badge">{u.active?'启用':'停用'}</span><button className="ghost-btn ghost-btn--sm" onClick={async()=>{await api(`/api/admin/users/${u.id}`,{method:'PATCH',json:{active:!u.active}});await load();}}>{u.active?'停用':'启用'}</button></div>)}</div></section>
-    <section className="panel"><div className="panel__head"><div><h2>待审核工具（{pending.length}）</h2><p>审核通过后，工具将在公共工作台展示。</p></div><button className="ghost-btn" onClick={()=>void load()}>刷新</button></div><div className="panel__body">{pending.length===0?<p className="muted">当前没有待审核工具。</p>:pending.map(tool=><article className="tool-row" key={String(tool.id)}><div><strong>{tool.title}</strong><p>{tool.description}</p></div><div className="row-actions"><button className="primary-btn" disabled={busy} onClick={()=>void review(tool,true)}>通过并发布</button><button className="ghost-btn" disabled={busy} onClick={()=>void review(tool,false)}>退回</button></div></article>)}</div></section>
   </div>;
 }
 
