@@ -1,0 +1,32 @@
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { afterEach, expect, test, vi } from 'vitest';
+import AdminTheme from './components/AdminTheme';
+import { I18nProvider } from './lib/i18n';
+afterEach(() => { cleanup(); localStorage.clear(); vi.unstubAllGlobals(); });
+test('theme follows system live, explicit overrides persist and admin styling is removed on exit', () => {
+ let listener: (event: {matches:boolean}) => void = () => {};
+ const remove = vi.fn();
+ vi.stubGlobal('matchMedia', vi.fn(() => ({ matches: false, addEventListener: (_: string, cb: typeof listener) => {listener=cb;}, removeEventListener: remove })));
+ const {unmount} = render(<I18nProvider><AdminTheme /></I18nProvider>);
+ expect(screen.getByRole('button', {name:'跟随系统'})).toHaveAttribute('aria-pressed','true');
+ expect(document.documentElement).toHaveAttribute('data-admin-theme','light');
+ act(() => listener({matches:true}));
+ expect(document.documentElement).toHaveAttribute('data-admin-theme','dark');
+ fireEvent.click(screen.getByRole('button', {name:'白天'}));
+ expect(localStorage.getItem('cts-admin-theme')).toBe('light');
+ act(() => listener({matches:true}));
+ expect(document.documentElement).toHaveAttribute('data-admin-theme','light');
+ fireEvent.click(screen.getByRole('button', {name:'黑夜'}));
+ expect(document.documentElement).toHaveAttribute('data-admin-theme','dark');
+ unmount();expect(document.documentElement).not.toHaveAttribute('data-admin-theme');expect(remove).toHaveBeenCalled();
+ render(<I18nProvider><AdminTheme /></I18nProvider>);
+ expect(screen.getByRole('button',{name:'黑夜'})).toHaveAttribute('aria-pressed','true');
+});
+test('English labels remain usable without matchMedia', () => {
+ localStorage.setItem('cts-language','en');
+ render(<I18nProvider><AdminTheme /></I18nProvider>);
+ expect(screen.getByRole('group',{name:'Interface theme'})).toBeInTheDocument();
+ expect(screen.getByRole('button',{name:'Day'})).toBeInTheDocument();
+ fireEvent.click(screen.getByRole('button',{name:'Night'}));
+ expect(document.documentElement).toHaveAttribute('data-admin-theme','dark');
+});
