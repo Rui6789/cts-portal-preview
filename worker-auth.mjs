@@ -132,6 +132,9 @@ export async function login(request, env, session, administrator) {
     ? (await env.DB.prepare("SELECT value FROM settings WHERE key='admin_password'").first())?.value ?? env.ADMIN_PASSWORD_HASH
     : user?.password;
   const configuredSecret = env.ADMIN_PASSWORD;
+  if (administrator && !stored && (typeof configuredSecret !== 'string' || configuredSecret.length < 12)) {
+    throw new RequestError(503, '管理员密码尚未配置，请检查 Cloudflare 生产环境的 ADMIN_PASSWORD 密钥。');
+  }
   const canUseSecret = administrator && !stored && typeof configuredSecret === 'string'
     && configuredSecret.length >= 12 && typeof password === 'string' && password.length <= 1024;
   const valid = canUseSecret
