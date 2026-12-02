@@ -11,6 +11,7 @@
     "preview": "vite preview --host 0.0.0.0"
   },
   "dependencies": {
+    "fflate": "0.8.2",
     "lucide-react": "^0.468.0",
     "pdfjs-dist": "5.4.624",
     "react": "^19.0.0",
