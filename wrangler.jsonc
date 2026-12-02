@@ -28,5 +28,11 @@
       ],
       "fallthrough": true
     }
+  ],
+  "r2_buckets": [
+    {
+      "binding": "FILES",
+      "bucket_name": "cts-portal-preview-files"
+    }
   ]
 }
