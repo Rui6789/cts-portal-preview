@@ -1,7 +1,24 @@
+import initialSchema from './migrations/0001_initial.sql';
 import {
   RequestError, json, readSession, requireMutation, sessionResponse, login, logout,
   readJson, hashPassword,
 } from './worker-auth.mjs';
+
+const initialized = new WeakMap();
+
+function initializeDatabase(db) {
+  if (!initialized.has(db)) {
+    const statements = initialSchema.replace(/^--.*$/gm, '').split(';')
+      .map(statement => statement.trim()).filter(Boolean);
+    const result = db.batch(statements.map(statement => db.prepare(statement)))
+      .catch(error => {
+        initialized.delete(db);
+        throw error;
+      });
+    initialized.set(db, result);
+  }
+  return initialized.get(db);
+}
 
 function serializeTool(row) {
   const { password, file, auth_version, ...tool } = row;
@@ -61,6 +78,10 @@ async function users(request, db, session, id) {
 async function api(request, env, path) {
   if (!env.DB) throw new RequestError(503, 'Portal database is unavailable');
   const db = env.DB;
+  await initializeDatabase(db);
+  if (request.method === 'GET' && path === '/healthz') {
+    return json({ ok: true, loginConfigured: Boolean(env.ADMIN_PASSWORD_HASH) });
+  }
   const method = request.method;
   if (method === 'GET' && path === '/api/tools') {
     return tools(db, "WHERE published=1 AND review_status='approved'");
@@ -84,7 +105,7 @@ async function api(request, env, path) {
 export default {
   async fetch(request, env) {
     const { pathname } = new URL(request.url);
-    if (!pathname.startsWith('/api/')) return env.ASSETS.fetch(request);
+    if (pathname !== '/healthz' && !pathname.startsWith('/api/')) return env.ASSETS.fetch(request);
     try {
       return await api(request, env, pathname);
     } catch (error) {
