@@ -10,6 +10,7 @@ WORKDIR /app
 COPY requirements.txt ./
 RUN pip install --no-cache-dir -r requirements.txt && useradd --uid 10001 --create-home portal && mkdir /data && chown portal:portal /data
 COPY app.py seed.py ./
+COPY public-vendor/ ./public-vendor/
 COPY --from=web /web/dist ./static
 USER portal
 EXPOSE 8000

@@ -48,7 +48,7 @@ test('network errors are normalized but AbortError is preserved', async () => {
 test('failed session refresh clears stale CSRF credentials', async () => {
   setCsrf('stale');
   const calls = mockApi(url => jsonResponse(url === '/api/session' ? 503 : 200, { error: 'unavailable' }));
-  expect(await refreshSession()).toEqual({ admin: false, csrf: '' });
+  expect(await refreshSession()).toEqual({ admin: false, authenticated: false, username: null, csrf: '' });
   await api('/api/admin/logout', { method: 'POST' });
   expect(calls[1].init.headers).not.toHaveProperty('X-CSRF-Token');
 });
