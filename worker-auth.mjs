@@ -131,7 +131,13 @@ export async function login(request, env, session, administrator) {
   const stored = administrator
     ? (await env.DB.prepare("SELECT value FROM settings WHERE key='admin_password'").first())?.value ?? env.ADMIN_PASSWORD_HASH
     : user?.password;
-  if (!(await checkPassword(password, stored))) throw new RequestError(401, 'Invalid username or password');
+  const configuredSecret = env.ADMIN_PASSWORD;
+  const canUseSecret = administrator && !stored && typeof configuredSecret === 'string'
+    && configuredSecret.length >= 12 && typeof password === 'string' && password.length <= 1024;
+  const valid = canUseSecret
+    ? equal(await sessionId(password), await sessionId(configuredSecret))
+    : await checkPassword(password, stored);
+  if (!valid) throw new RequestError(401, 'Invalid username or password');
   const { token, csrf } = await rotateSession(env.DB, session, administrator ? 1 : 0, user?.id);
   return json({ ok: true, ...sessionBody({ admin: administrator, username: user?.username, csrf }) }, 200, token);
 }
