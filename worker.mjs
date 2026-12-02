@@ -1,3 +1,4 @@
+import { createTool, publishedToolRoute } from './worker-tools.mjs';
 import initialSchema from './migrations/0001_initial.sql';
 import {
   RequestError, json, readSession, requireMutation, sessionResponse, login, logout,
@@ -95,10 +96,15 @@ async function api(request, env, path) {
   if (method === 'POST' && path === '/api/user/login') return login(request, env, session, false);
   if (method !== 'GET') requireMutation(request, session);
   if (path.startsWith('/api/admin/') && !session?.admin) throw new RequestError(401, 'Administrator required');
-  if (path.startsWith('/api/user/') && !session?.user_id) throw new RequestError(401, 'User login required');
+  if (path.startsWith('/api/user/') && !session?.user_id && !(session?.admin && method === 'POST' && path === '/api/user/tools')) throw new RequestError(401, 'User login required');
   if (method === 'POST' && ['/api/admin/logout', '/api/user/logout'].includes(path)) return logout(db, session);
   const account = /^\/api\/admin\/users(?:\/([a-f0-9-]+))?$/.exec(path);
   if (account) return users(request, db, session, account[1]);
+  if (method === 'POST' && path === '/api/user/tools') {
+    return createTool(request, env, session);
+  }
+  const published = await publishedToolRoute(env, method, path);
+  if (published) return published;
   if (method === 'GET' && path === '/api/admin/tools') return tools(db, '');
   if (method === 'GET' && path === '/api/admin/reviews') return tools(db, "WHERE review_status='pending'");
   if (method === 'GET' && path === '/api/user/tools') return tools(db, 'WHERE owner_id=?', [session.user_id]);
