@@ -6,6 +6,27 @@
   },
   "assets": {
     "directory": "./frontend/dist",
-    "not_found_handling": "single-page-application"
-  }
+    "not_found_handling": "single-page-application",
+    "binding": "ASSETS",
+    "run_worker_first": [
+      "/api/*",
+      "/healthz"
+    ]
+  },
+  "main": "worker.mjs",
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "cts-portal-preview-db"
+    }
+  ],
+  "rules": [
+    {
+      "type": "Text",
+      "globs": [
+        "**/*.sql"
+      ],
+      "fallthrough": true
+    }
+  ]
 }
