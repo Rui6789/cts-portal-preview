@@ -80,7 +80,7 @@ async function api(request, env, path) {
   const db = env.DB;
   await initializeDatabase(db);
   if (request.method === 'GET' && path === '/healthz') {
-    return json({ ok: true, loginConfigured: Boolean(env.ADMIN_PASSWORD_HASH) });
+    return json({ ok: true, loginConfigured: Boolean(env.ADMIN_PASSWORD_HASH || env.ADMIN_PASSWORD?.length >= 12) });
   }
   const method = request.method;
   if (method === 'GET' && path === '/api/tools') {
