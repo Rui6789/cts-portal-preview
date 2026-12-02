@@ -14,5 +14,5 @@ COPY public-vendor/ ./public-vendor/
 COPY --from=web /web/dist ./static
 USER portal
 EXPOSE 8000
-HEALTHCHECK --interval=30s --timeout=5s --start-period=20s CMD python -c "import urllib.request; urllib.request.urlopen(urllib.request.Request('http://127.0.0.1:8000/healthz', headers={'Host':'cts.aesc.ai'}),timeout=3)"
+HEALTHCHECK --interval=30s --timeout=5s --start-period=20s CMD python -c "import os, urllib.parse, urllib.request; origin = (os.getenv('PORTAL_ORIGINS') or os.environ['PORTAL_ORIGIN']).split(',')[0].strip(); urllib.request.urlopen(urllib.request.Request('http://127.0.0.1:8000/healthz', headers={'Host': urllib.parse.urlsplit(origin).netloc}),timeout=3)"
 CMD ["gunicorn","--bind","0.0.0.0:8000","--workers","2","--threads","4","--timeout","60","--access-logfile","-","app:app"]
