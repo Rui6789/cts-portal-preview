@@ -813,6 +813,7 @@ def create_app(config=None):
 
     @app.get('/')
     @app.get('/admin')
+    @app.get('/account')
     @app.get('/admin/<path:route>')
     @app.get('/tool/<slug>')
     @app.get('/share/<token>')
