@@ -51,7 +51,7 @@ test('tool cards translate accessibility, protection and missing descriptions an
   const { rerender } = render(<ToolCard {...props} />);
   expect(screen.getByRole('button', { name: 'Favorite 结构分析' })).toBeInTheDocument();
   expect(screen.getByTitle('Access password required')).toHaveTextContent('Protected');
-  expect(screen.getByText('No description provided for this tool yet.')).toBeInTheDocument();
+  expect(screen.getByText('No description provided for this product yet.')).toBeInTheDocument();
   expect(screen.getByText(`v1 · ${new Intl.DateTimeFormat('en-US', { month: '2-digit', day: '2-digit' }).format(new Date(tool.updated_at))}`)).toBeInTheDocument();
   locale.language = 'zh';
   rerender(<ToolCard {...props} favorite />);
@@ -79,7 +79,7 @@ test('English workspace handles empty favorites, recent history, loading and err
     onReload: vi.fn(), onOpenTool: vi.fn(), onAdmin: vi.fn(), onNavigate: vi.fn() };
   fireEvent.click(screen.getByRole('button', { name: 'Clear filters' }));
   rerender(<Home {...props} />);
-  expect(screen.getByText('The tool library is empty')).toBeInTheDocument();
+  expect(screen.getByText('The product library is empty')).toBeInTheDocument();
   expect(screen.getByText('No categories yet')).toBeInTheDocument();
   expect(screen.getByRole('button', { name: 'Upload a tool' })).toBeInTheDocument();
   rerender(<Home {...props} loading />);

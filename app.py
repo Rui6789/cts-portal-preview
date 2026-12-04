@@ -534,7 +534,7 @@ def create_app(config=None):
                 for entry in entries:
                     name = entry.filename
                     parts = name.rstrip('/').split('/')
-                    if not name or name.startswith('/') or '\\' in name or '\x00' in entry.orig_filename or any(p in ('', '.', '..') or ':' in p for p in parts):
+                    if not name or name.startswith('/') or chr(92) in entry.orig_filename or '\x00' in entry.orig_filename or any(p in ('', '.', '..') or ':' in p for p in parts):
                         fail('Unsafe ZIP path')
                     if name.casefold().rstrip('/') in seen: fail('Duplicate ZIP paths')
                     seen.add(name.casefold().rstrip('/'))

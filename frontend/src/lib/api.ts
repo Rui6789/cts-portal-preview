@@ -13,6 +13,8 @@ export type Tool = {
   version?: number | string;
   owner_id?: string | null;
   review_status?: 'pending' | 'approved' | 'rejected' | string;
+  /** Whether this product includes an HTML/ZIP application in addition to documents. */
+  has_app?: boolean;
 };
 
 export type Session = { admin: boolean; authenticated?: boolean; username?: string | null; csrf: string };

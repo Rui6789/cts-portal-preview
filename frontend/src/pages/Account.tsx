@@ -40,7 +40,7 @@ export default function Account({ onSignedIn, onBack, headerControls }: Props) {
         <section className="login-card">
           <div className="login-card__icon"><LogIn size={20} /></div>
           <h1>CTS 用户登录</h1>
-          <p>登录后可在工作台新建和发布工具。</p>
+          <p>登录后可在主页新建产品并上传配套文档。</p>
           <form onSubmit={login}>
             <label className="field">用户名<input className="input" name="username" autoComplete="username" required /></label>
             <label className="field">密码<input className="input" name="password" type="password" autoComplete="current-password" required /></label>

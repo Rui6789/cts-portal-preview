@@ -23,7 +23,13 @@ function initializeDatabase(db) {
 
 function serializeTool(row) {
   const { password, file, auth_version, ...tool } = row;
-  return { ...tool, published: Boolean(tool.published), protected: Boolean(password), tags: JSON.parse(tool.tags) };
+  return {
+    ...tool,
+    published: Boolean(tool.published),
+    protected: Boolean(password),
+    has_app: Boolean(file),
+    tags: JSON.parse(tool.tags),
+  };
 }
 
 async function tools(db, condition, values = []) {
@@ -114,6 +120,12 @@ async function api(request, env, path) {
 export default {
   async fetch(request, env) {
     const { pathname } = new URL(request.url);
+    if (pathname === '/robots.txt') {
+      return new Response('User-agent: *\nDisallow: /admin\nDisallow: /account\n', {
+        headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'public, max-age=3600' },
+      });
+    }
+    if (pathname === '/favicon.ico') return new Response(null, { status: 404 });
     if (pathname !== '/healthz' && !pathname.startsWith('/api/')) return env.ASSETS.fetch(request);
     try {
       return await api(request, env, pathname);

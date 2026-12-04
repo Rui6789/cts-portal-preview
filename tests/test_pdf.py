@@ -1,4 +1,5 @@
 import io
+import os
 import sqlite3
 import unittest
 from pathlib import Path
@@ -21,8 +22,11 @@ class PdfTests(unittest.TestCase):
         return self.upload(file=(io.BytesIO(PDF), 'slides.PDF'), **extra)
 
     def stored_file(self, tool):
-        with sqlite3.connect(Path(self.tmp.name) / 'portal.sqlite3') as db:
+        db = sqlite3.connect(Path(self.tmp.name) / 'portal.sqlite3')
+        try:
             name = db.execute('SELECT file FROM tools WHERE id=?', (tool['id'],)).fetchone()[0]
+        finally:
+            db.close()
         return Path(self.tmp.name) / 'content' / name
 
     def viewer_fixture(self):
@@ -147,4 +151,5 @@ class PdfTests(unittest.TestCase):
         self.assertNotEqual(a, b)
         self.assertEqual(a.read_bytes(), PDF)
         self.assertEqual(b.read_bytes(), PDF)
-        self.assertEqual(a.stat().st_mode & 0o777, 0o600)
+        if os.name != 'nt':
+            self.assertEqual(a.stat().st_mode & 0o777, 0o600)

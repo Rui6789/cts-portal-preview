@@ -189,10 +189,11 @@ class PortalTests(unittest.TestCase):
         self.assertEqual(self.client.get(u.path+'?'+u.query,base_url='https://'+u.netloc).status_code,401)
         for data in ([], 'wrong', {'password': {}}):
             self.assertEqual(self.request('POST','/api/admin/login',json=data).status_code,400 if not isinstance(data,dict) else 401)
-        for path in Path(self.tmp.name).glob('portal.sqlite3*'):
-            self.assertEqual(path.stat().st_mode & 0o077,0)
-        for path in (Path(self.tmp.name)/'content').iterdir():
-            self.assertEqual(path.stat().st_mode & 0o077,0)
+        if os.name != 'nt':
+            for path in Path(self.tmp.name).glob('portal.sqlite3*'):
+                self.assertEqual(path.stat().st_mode & 0o077,0)
+            for path in (Path(self.tmp.name)/'content').iterdir():
+                self.assertEqual(path.stat().st_mode & 0o077,0)
 
     def test_concurrent_ticket_consumption_and_unicode_csrf(self):
         from concurrent.futures import ThreadPoolExecutor

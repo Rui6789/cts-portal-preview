@@ -63,7 +63,7 @@ export default function ToolCard({
             <Star size={15} strokeWidth={1.7} fill={favorite ? 'currentColor' : 'none'} />
           </button>
         </div>
-        <p className="tool-card__desc">{tool.description || t('该工具暂未填写说明。')}</p>
+        <p className="tool-card__desc">{tool.description || t('该产品暂未填写说明。')}</p>
         <div className="tool-card__meta">
           <div className="taglist">
             {tool.tags.slice(0, 3).map((tag) => (

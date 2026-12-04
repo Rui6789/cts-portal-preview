@@ -99,7 +99,7 @@ export default function Home({
   }, [tools, view, favorites, category, query, sort, recentTools, locale]);
 
   const heading =
-    view === 'favorites' ? t('我的收藏') : view === 'recent' ? t('最近使用') : category ? categoryLabel(category, t) : t('全部工具');
+    view === 'favorites' ? t('我的收藏') : view === 'recent' ? t('最近使用') : category ? categoryLabel(category, t) : t('全部产品');
   const subtitle =
     view === 'favorites'
       ? t('常用工具置顶收藏，跨设备保存在本机浏览器。')
@@ -358,7 +358,7 @@ export default function Home({
                     : view === 'recent'
                       ? '还没有使用记录'
                       : tools.length === 0
-                        ? '工具库还是空的'
+                        ? '产品库还是空的'
                         : '没有找到匹配的工具')}
                 </h3>
                 <p>
@@ -367,7 +367,7 @@ export default function Home({
                     : view === 'recent'
                       ? '打开任意工具后，它会出现在这里，便于快速回到上次的工作。'
                       : tools.length === 0
-                        ? '管理员上传第一个 HTML 工具后，它会立即出现在这里。'
+                        ? '登录后新建第一个产品并上传文档，它会立即出现在这里。'
                         : '试试更换关键词，或清空分类筛选后再看一次。')}
                 </p>
                 {filtersActive ? (

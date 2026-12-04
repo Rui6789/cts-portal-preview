@@ -136,7 +136,7 @@ function AppContent() {
           onAdmin={() => navigate('/admin')}
           onNavigate={navigate}
           headerControls={<>
-            <button type="button" className="primary-btn" onClick={startNewTool}>新建工具</button>
+            <button type="button" className="primary-btn" onClick={startNewTool}>新建产品</button>
             {ordinaryUser
               ? <button type="button" className="ghost-btn ghost-btn--sm" onClick={() => void logoutUser()}>退出登录</button>
               : <button type="button" className="ghost-btn ghost-btn--sm" onClick={() => { setOpenAfterLogin(false); navigate('/account'); }}>用户入口</button>}
@@ -193,7 +193,7 @@ function AppContent() {
       {route.name === 'home' && newToolOpen && session.authenticated ? (
         <NewToolDialog onClose={() => setNewToolOpen(false)} onPublished={() => {
           setNewToolOpen(false);
-          pushToast('工具已发布');
+          pushToast('产品已发布');
           void load();
         }} />
       ) : null}

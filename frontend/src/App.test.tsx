@@ -40,6 +40,6 @@ test('shows a real empty state when no tools are published yet', async () => {
   });
 
   render(<App />);
-  expect(await screen.findByText('工具库还是空的')).toBeInTheDocument();
-  expect(screen.getByText('管理员上传第一个 HTML 工具后，它会立即出现在这里。')).toBeInTheDocument();
+  expect(await screen.findByText('产品库还是空的')).toBeInTheDocument();
+  expect(screen.getByText('登录后新建第一个产品并上传文档，它会立即出现在这里。')).toBeInTheDocument();
 });

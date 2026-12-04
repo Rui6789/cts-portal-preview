@@ -90,3 +90,32 @@ test('resolves a slug deep link to the id-based open endpoint', async () => {
   expect(calls.some((call) => call.url === '/api/tools/b/open')).toBe(true);
   expect(calls.some((call) => call.url === '/api/tools/beam-check/open')).toBe(false);
 });
+
+test('shows documents without requesting an application for a document-only product', async () => {
+  window.history.replaceState({}, '', '/tools/product-docs');
+  const product = {
+    ...sampleTools[0],
+    id: 'product-docs',
+    slug: 'product-docs',
+    title: '储能产品资料',
+    description: '产品规格与交付文档',
+    has_app: false,
+  };
+  const calls = mockApi((url) => {
+    if (url === '/api/session') return jsonResponse(200, { admin: false, csrf: 'c1' });
+    if (url === '/api/tools') return jsonResponse(200, { tools: [product] });
+    if (url === '/api/tools/product-docs/documents') {
+      return jsonResponse(200, {
+        documents: [{ id: 'doc-1', name: '产品规格书.pdf', url: '/api/documents/doc-1' }],
+      });
+    }
+    return jsonResponse(404, { error: '未找到' });
+  });
+
+  render(<App />);
+  expect(await screen.findByRole('heading', { name: '储能产品资料', level: 2 })).toBeInTheDocument();
+  const documentLink = await screen.findByRole('link', { name: /产品规格书\.pdf/ });
+  expect(documentLink).toHaveAttribute('href', '/api/documents/doc-1');
+  expect(screen.queryByTitle(/工具界面/)).not.toBeInTheDocument();
+  expect(calls.some((call) => call.url === '/api/tools/product-docs/open')).toBe(false);
+});

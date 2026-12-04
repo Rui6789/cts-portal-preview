@@ -11,9 +11,13 @@ def archive(files):
     out = io.BytesIO()
     with zipfile.ZipFile(out, 'w', zipfile.ZIP_DEFLATED) as z:
         for name, data in files:
+            entry = name
+            if isinstance(name, str) and chr(92) in name:
+                entry = zipfile.ZipInfo('placeholder')
+                entry.filename = entry.orig_filename = name
             with warnings.catch_warnings():
                 warnings.simplefilter('ignore', UserWarning)
-                z.writestr(name, data)
+                z.writestr(entry, data)
     out.seek(0)
     return out
 

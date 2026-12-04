@@ -10,6 +10,7 @@ const translations: Record<string, string> = {
   '我的收藏': 'Favorites',
   '最近使用': 'Recently used',
   '全部工具': 'All tools',
+  '全部产品': 'All products',
   '常用工具置顶收藏，跨设备保存在本机浏览器。': 'Keep frequently used tools in favorites, stored locally in this browser.',
   '最近打开过的工具，最多保留 8 条记录。': 'Your recently opened tools, with up to 8 entries saved.',
   '已按「{category}」筛选': 'Filtered by “{category}”',
@@ -44,10 +45,12 @@ const translations: Record<string, string> = {
   '还没有收藏任何工具': 'No favorite tools yet',
   '还没有使用记录': 'No recently used tools yet',
   '工具库还是空的': 'The tool library is empty',
+  '产品库还是空的': 'The product library is empty',
   '没有找到匹配的工具': 'No matching tools found',
   '在工具卡片右上角点击星标，即可固定到「我的收藏」。': 'Click the star at the top right of a tool card to add it to Favorites.',
   '打开任意工具后，它会出现在这里，便于快速回到上次的工作。': 'Open a tool and it will appear here so you can quickly pick up where you left off.',
   '管理员上传第一个 HTML 工具后，它会立即出现在这里。': 'The first HTML tool will appear here as soon as an administrator uploads it.',
+  '登录后新建第一个产品并上传文档，它会立即出现在这里。': 'Sign in, create the first product, and upload its documents. It will appear here immediately.',
   '试试更换关键词，或清空分类筛选后再看一次。': 'Try another keyword or clear the category filter.',
   '清除筛选': 'Clear filters',
   '去上传工具': 'Upload a tool',
@@ -70,6 +73,7 @@ const translations: Record<string, string> = {
   '取消收藏 {title}': 'Remove {title} from favorites',
   '收藏 {title}': 'Favorite {title}',
   '该工具暂未填写说明。': 'No description provided for this tool yet.',
+  '该产品暂未填写说明。': 'No description provided for this product yet.',
 };
 
 export default translations;

@@ -109,7 +109,7 @@ export default function Sidebar({
             }}
           >
             <LayoutGrid size={15} strokeWidth={1.7} />
-            <span>{t('全部工具')}</span>
+            <span>{t('全部产品')}</span>
             <em>{tools.length}</em>
           </button>
           <button

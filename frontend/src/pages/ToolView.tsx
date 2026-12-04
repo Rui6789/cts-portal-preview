@@ -36,7 +36,7 @@ export default function ToolView({ toolKey, admin, sessionReady, tools, onBack, 
   const initial = tools.find(matches);
   const [tool, setTool] = useState<Tool | undefined>(initial);
   const {t, language} = useI18n();
-  const [status, setStatus] = useState<'loading' | 'ready' | 'locked' | 'error'>('loading');
+  const [status, setStatus] = useState<'loading' | 'ready' | 'documents' | 'locked' | 'error'>('loading');
   const [error, setError] = useState('');
   const [url, setUrl] = useState<string | null>(null);
   const [frameLoaded, setFrameLoaded] = useState(false);
@@ -47,6 +47,7 @@ export default function ToolView({ toolKey, admin, sessionReady, tools, onBack, 
   const [busy, setBusy] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [documents, setDocuments] = useState<Array<{id:string;name:string;url:string}>>([]);
+  const [documentsLoaded, setDocumentsLoaded] = useState(false);
   const [resolved, setResolved] = useState(!admin || Boolean(initial));
   const stageRef = useRef<HTMLDivElement>(null);
 
@@ -116,8 +117,14 @@ export default function ToolView({ toolKey, admin, sessionReady, tools, onBack, 
 
   useEffect(() => {
     if (!sessionReady || !resolved) return;
+    if (tool?.has_app === false) {
+      setUrl(null);
+      setStatus('documents');
+      pushRecent(toolId);
+      return;
+    }
     void openTicket();
-  }, [openTicket, sessionReady, resolved]);
+  }, [openTicket, sessionReady, resolved, tool?.has_app, toolId]);
 
   useEffect(() => {
     const onChange = () => setIsFullscreen(Boolean(document.fullscreenElement));
@@ -133,11 +140,24 @@ export default function ToolView({ toolKey, admin, sessionReady, tools, onBack, 
   }, [url, frameKey]);
 
   useEffect(() => {
-    if (!tool || !tool.published) { setDocuments([]); return; }
-    let alive=true;
+    if (!tool || !tool.published) {
+      setDocuments([]);
+      setDocumentsLoaded(true);
+      return;
+    }
+    let alive = true;
+    setDocumentsLoaded(false);
     api<{documents:Array<{id:string;name:string;url:string}>}>(`/api/tools/${encodeURIComponent(String(tool.id))}/documents`)
-      .then(data=>{if(alive)setDocuments(data.documents||[]);}).catch(()=>{if(alive)setDocuments([]);});
-    return ()=>{alive=false;};
+      .then((data) => {
+        if (alive) setDocuments(data.documents || []);
+      })
+      .catch(() => {
+        if (alive) setDocuments([]);
+      })
+      .finally(() => {
+        if (alive) setDocumentsLoaded(true);
+      });
+    return () => { alive = false; };
   }, [tool?.id, tool?.published]);
 
   useEffect(() => {
@@ -266,19 +286,55 @@ export default function ToolView({ toolKey, admin, sessionReady, tools, onBack, 
           <button type="button" className="ghost-btn" onClick={handleCopy}>
             <Copy size={14} /> <span className="btn-label">{t("复制链接")}</span>
           </button>
-          <button type="button" className="ghost-btn" onClick={handleFullscreen}>
-            {isFullscreen ? <Minimize2 size={14} /> : <Maximize2 size={14} />}
-            <span className="btn-label">{isFullscreen ? t("退出全屏") : t("全屏")}</span>
-          </button>
-          <button type="button" className="ghost-btn" onClick={handleNewTab} disabled={busy} aria-label={t("在新标签打开")}>
-            <ExternalLink size={14} /> <span className="btn-label">{t("新标签打开")}</span>
-          </button>
+          {tool?.has_app !== false ? <>
+            <button type="button" className="ghost-btn" onClick={handleFullscreen}>
+              {isFullscreen ? <Minimize2 size={14} /> : <Maximize2 size={14} />}
+              <span className="btn-label">{isFullscreen ? t("退出全屏") : t("全屏")}</span>
+            </button>
+            <button type="button" className="ghost-btn" onClick={handleNewTab} disabled={busy} aria-label={t("在新标签打开")}>
+              <ExternalLink size={14} /> <span className="btn-label">{t("新标签打开")}</span>
+            </button>
+          </> : null}
           {headerControls}
         </div>
       </header>
 
-      <div className="viewer__stage">
-        <div className="viewer__frame-wrap" ref={stageRef}>
+      {status === 'documents' ? (
+        <main className="product-detail">
+          <section className="product-detail__intro">
+            <span className="product-detail__icon"><FileText size={24} /></span>
+            <div>
+              <p className="eyebrow">PRODUCT DOCUMENTATION</p>
+              <h2>{title}</h2>
+              <p>{tool?.description || t('该产品暂未填写说明。')}</p>
+            </div>
+          </section>
+          <section className="product-documents" aria-label={t('产品文档')}>
+            <div className="product-documents__head">
+              <div>
+                <h2>{t('产品文档')}</h2>
+                <p>{t('选择文件即可下载到本机。')}</p>
+              </div>
+              {documentsLoaded ? <span>{documents.length}</span> : <Loader2 size={16} className="spin" />}
+            </div>
+            {documentsLoaded && documents.length === 0 ? (
+              <div className="state"><FileText size={26} /><h3>{t('暂无可下载文档')}</h3></div>
+            ) : (
+              <div className="product-documents__list">
+                {documents.map((doc) => (
+                  <a key={doc.id} href={doc.url} target="_blank" rel="noreferrer">
+                    <FileText size={18} />
+                    <span>{doc.name}</span>
+                    <ExternalLink size={14} />
+                  </a>
+                ))}
+              </div>
+            )}
+          </section>
+        </main>
+      ) : <>
+        <div className="viewer__stage">
+          <div className="viewer__frame-wrap" ref={stageRef}>
           {url ? (
             <iframe
               key={frameKey}
@@ -333,6 +389,7 @@ export default function ToolView({ toolKey, admin, sessionReady, tools, onBack, 
         <h2 style={{fontSize:16,marginBottom:10}}>配套文档</h2>
         <div style={{display:'flex',gap:10,flexWrap:'wrap'}}>{documents.map(doc=><a key={doc.id} className="ghost-btn" href={doc.url} target="_blank" rel="noreferrer"><FileText size={14}/>{doc.name}</a>)}</div>
       </section> : null}
+      </>}
 
       <Dialog
         open={pwOpen}
